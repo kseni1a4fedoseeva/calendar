@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Народний календар України</title>
+  <style>
+    body { margin: 0; background: #0057B7; color: #FFD700; font-family: 'Segoe UI', sans-serif; text-align: center; padding: 20px; }
+    .container { max-width: 600px; margin: 0 auto; background: rgba(255,255,255,0.1); padding: 25px; border-radius: 15px; }
+    h1 { color: #FFD700; }
+    input, button { margin: 10px; padding: 12px; font-size: 16px; border-radius: 8px; }
+    button { background: #FFD700; color: #000; font-weight: bold; }
+    #result { margin: 20px; padding: 15px; background: rgba(255,215,0,0.2); border-radius: 10px; }
+    .moon { font-size: 2em; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Народний календар</h1>
+    <p>Введіть дату (або залиште порожнім для сьогодні)</p>
+    <input type="date" id="date">
+    <button onclick="showDay()">Показати</button>
+    <div id="result"></div>
+  </div>
+
+  <script>
+    const holidays = {
+      "01-07": { name: "Різдво", sign: "На Різдво ясне небо — врожайний рік" },
+      "01-19": { name: "Водохреща", sign: "Якщо на Водохреща дерева в інеї — буде добрий врожай" },
+      "02-15": { name: "Стрітення", sign: "На Стрітення курка нап'ється — до тепла недалеко" },
+      "04-07": { name: "Благовіщення", sign: "Яка погода на Благовіщення — така й на Великдень" },
+      "05-22": { name: "Миколи Весняного", sign: "До Миколи не сій, не ори" },
+      "06-24": { name: "Івана Купала", sign: "На Купала роса — цілюща" },
+      "08-19": { name: "Яблучний Спас", sign: "Яблучний Спас — осінь прийшла" },
+      "08-28": { name: "Успіння", sign: "Після Успіння відлітають ластівки" },
+      "09-21": { name: "Різдво Богородиці", sign: "На Різдво Богородиці — останній теплий день" },
+      "10-14": { name: "Покрова", sign: "Покрова — перші морози" },
+      "11-21": { name: "Михайла", sign: "Якщо на Михайла туман — зима тепла" },
+      "12-04": { name: "Введення", sign: "Введення — ворота зими" }
+    };
+
+    const moonPhases = ["🌑", "🌒", "🌓", "🌔", "🌕", "🌖", "🌗", "🌘"];
+
+    function getMoonPhase(date) {
+      const year = date.getFullYear();
+      const month = date.getMonth();
+      const day = date.getDate();
+      const knownNewMoon = new Date(2025, 0, 1); // 1 січня 2025 — Новий Місяць
+      const diff = Math.floor((date - knownNewMoon) / (1000 * 60 * 60 * 24));
+      const phase = diff % 29.53;
+      const index = Math.floor((phase / 29.53) * 8);
+      return moonPhases[index % 8];
+    }
+
+    function showDay() {
+      const input = document.getElementById('date').value;
+      const date = input ? new Date(input) : new Date();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      const key = `${month}-${day}`;
+      
+      const holiday = holidays[key];
+      const moon = getMoonPhase(date);
+      const dayName = date.toLocaleDateString('uk-UA', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+      
+      let html = `<strong>${dayName}</strong><br><span class="moon">${moon}</span><br><br>`;
+      
+      if (holiday) {
+        html += `<strong>🎉 ${holiday.name}</strong><br><em>${holiday.sign}</em>`;
+      } else {
+        html += `Звичайний день у народному календарі.`;
+      }
+      
+      document.getElementById('result').innerHTML = html;
+    }
+
+    // Автостарт
+    window.onload = showDay;
+  </script>
+</body>
+</html>
